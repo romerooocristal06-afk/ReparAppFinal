@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReparApp · Seguimiento de reparaciones</title>
+<meta name="claude:search" content="ReparApp es una app web para seguir reparaciones de celulares, televisores y notebooks con un código corto. El cliente consulta estado, presupuesto y aviso de equipo listo sin cuenta; el taller registra, busca, filtra y actualiza reparaciones. Diseño tecnológico pensado para celular, parecido a un seguimiento de envíos aplicado a talleres técnicos.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--s1:#fff;--s2:#edf0f8;--tx:#0e1530;--mu:#5a6584;--ln:#dbe0ef;--ac:#4f46e5;--ac2:#0891b2;--ok:#047857;--wn:#b45309;--bd:#be123c;--gl:rgba(79,70,229,.13);--gr:rgba(14,21,48,.045);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#070b18;--s1:#0f1730;--s2:#162044;--tx:#e7ecff;--mu:#8f9cc6;--ln:#232f5a;--ac:#7280ff;--ac2:#22d3ee;--ok:#34d399;--wn:#fbbf24;--bd:#fb7185;--gl:rgba(34,211,238,.11);--gr:rgba(255,255,255,.035);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#070b18;--s1:#0f1730;--s2:#162044;--tx:#e7ecff;--mu:#8f9cc6;--ln:#232f5a;--ac:#7280ff;--ac2:#22d3ee;--ok:#34d399;--wn:#fbbf24;--bd:#fb7185;--gl:rgba(34,211,238,.11);--gr:rgba(255,255,255,.035);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background-color:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-image:radial-gradient(50rem 24rem at 85% -8%,var(--gl),transparent 70%),linear-gradient(var(--gr) 1px,transparent 1px),linear-gradient(90deg,var(--gr) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px}
+h1,h2,h3,.big,.logo{font-family:"Space Grotesk",system-ui,sans-serif}
+.code{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
+.w{max-width:720px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px}
+.logo{display:flex;gap:8px;align-items:center;font-weight:700;font-size:20px;color:var(--tx);text-decoration:none}.logo svg{color:var(--ac2)}
+nav{display:flex;gap:4px;background:var(--s1);border:1px solid var(--ln);border-radius:99px;padding:3px}
+nav a{padding:6px 15px;border-radius:99px;color:var(--mu);text-decoration:none;font-size:14px}
+nav a.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+h1{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:22px 0 10px;letter-spacing:-.025em}
+h2{margin:0 0 6px;font-size:22px}h3{font-size:13px;font-weight:600;color:var(--mu);margin:18px 0 6px}
+p{margin:6px 0}.mu,small{color:var(--mu)}small{font-size:12.5px}
+.srch{display:flex;gap:8px;margin:18px 0 10px;padding:6px;background:var(--s1);border:1px solid var(--ln);border-radius:16px;box-shadow:0 10px 34px var(--gl)}
+input,select,textarea{width:100%;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:inherit;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--ac2);box-shadow:0 0 0 3px var(--gl)}
+.srch input{flex:1;min-width:0;border:0;background:transparent;font:500 19px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.srch input:focus{box-shadow:none}
+.btn{border:1px solid var(--ln);background:var(--s2);color:var(--tx);border-radius:12px;padding:10px 16px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible,.chips button:focus-visible,.it:focus-visible,nav a:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}.g{background:transparent}.d{background:var(--bd);color:#fff;border:0}
+.wide{display:flex;margin-top:12px}.sm{margin-top:16px;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mu)}
+.chips button{font:500 12px "JetBrains Mono",monospace;background:var(--s1);color:var(--tx);border:1px solid var(--ln);border-radius:99px;padding:4px 10px;cursor:pointer}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0}
+.it{cursor:pointer;transition:border-color .15s}.it:hover{border-color:var(--ac2)}.it b{display:block;margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.row2{display:flex;gap:8px;margin:6px 0}.row2>*{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.ac{--c:var(--ac)}.ok{--c:var(--ok)}.wn{--c:var(--wn)}.bd{--c:var(--bd)}.gy{--c:var(--mu)}
+.ban{border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}.ban b{color:var(--c)}
+.err{border-color:var(--bd);color:var(--bd)}
+.seg{display:flex;gap:5px;margin:16px 0 8px}.seg i{flex:1;height:7px;border-radius:9px;background:var(--s2)}
+.seg i.f{background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 10px var(--gl)}
+.big{font-size:28px;font-weight:700}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--ln)}
+.tl li{position:relative;padding:0 0 14px 12px}.tl li::before{content:"";position:absolute;left:-25px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--ac2);box-shadow:0 0 0 4px var(--gl)}.tl small{display:block}
+.bar{display:grid;gap:8px;margin-top:6px}@media(min-width:560px){.bar{grid-template-columns:1fr 210px auto}}
+label{display:block;font-size:12.5px;color:var(--mu);margin-top:8px}label input,label select,label textarea{margin-top:4px}
+textarea{min-height:72px;resize:vertical}.er{color:var(--bd);font-size:12.5px;margin-top:4px}.er:empty{display:none}
+#m{position:fixed;inset:0;background:rgba(3,6,20,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#m .box{background:var(--s1);border:1px solid var(--ln);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.box>.btn:last-child{width:100%;margin-top:14px}
+@media(min-width:600px){#m{align-items:center}#m .box{border-radius:20px}}
+.lock{max-width:380px;margin:30px auto}.lock input{margin:10px 0}code{font-family:"JetBrains Mono",monospace;color:var(--ac2)}
+.c{text-align:center;color:var(--ac2);font-size:38px;margin:14px 0}
+footer{text-align:center;color:var(--mu);font-size:12px;margin-top:28px}
+</style></head><body>
+<div class="w">
+<header><a class="logo" href="#consulta"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>ReparApp</a>
+<nav><a href="#consulta">Consulta</a><a href="#taller">Taller</a></nav></header>
+<main>
+<section id="v1"><h1>Seguí tu reparación con un código</h1>
+<p class="mu">Mirá el estado, el presupuesto y si tu equipo ya está listo. Sin cuenta y sin llamadas.</p>
+<div class="srch"><input id="cod" placeholder="RA-1001" autocomplete="off" aria-label="Código de seguimiento"><button class="btn p" data-a="cons">Consultar</button></div>
+<div class="chips">Probá con: <button data-a="ej" data-c="RA-1004">RA-1004</button><button data-a="ej" data-c="RA-1005">RA-1005</button><button data-a="ej" data-c="RA-1003">RA-1003</button></div>
+<div id="res"></div></section>
+<section id="v2" hidden></section>
+</main>
+<footer>Prototipo académico · IES 9023. Los datos se guardan en este navegador (LocalStorage).</footer>
+</div>
+<div id="m" hidden data-a="x"><div class="box"></div></div>
+<script>
+/* ReparApp: prototipo con HTML + CSS + JS puro. Datos en LocalStorage. */
+const CLAVE='taller123',WA='5492610000000',KEY='reparapp_datos'; // WA: número del taller (formato internacional, sin +)
+const NR='No reparable',E=['Recibido','En diagnóstico','Esperando aprobación del presupuesto','En reparación','Listo para retirar','Entregado'];
+// Transiciones válidas de estado
+const T={'Recibido':[E[1]],'En diagnóstico':[E[2],NR],[E[2]]:[E[3],'Entregado'],'En reparación':[E[4]],'Listo para retirar':['Entregado'],[NR]:['Entregado'],'Entregado':[]};
+const $=s=>document.querySelector(s),M=$('#m'),now=()=>new Date().toISOString(),ago=d=>new Date(Date.now()-d*864e5).toISOString();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>d?new Date(d).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}):'';
+const fday=d=>new Date(d+'T12:00').toLocaleDateString('es-AR');
+const ar=n=>(+n).toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+const nc=s=>{const m=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^(?:RA)?(\d{4})$/);return m?'RA-'+m[1]:''}; // "ra 1001" → RA-1001
+const nt=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const tone=e=>e==NR?'bd':e==E[4]?'ok':e==E[5]?'gy':e==E[2]?'wn':'ac';
+const pill=e=>`<span class="pill ${tone(e)}"><i></i>${e}</span>`;
+const wa=(t,m)=>{let d=t.replace(/\D/g,'').replace(/^0+/,'');if(!d.startsWith('54'))d='549'+d.replace(/^15/,'');return 'https://wa.me/'+d+'?text='+encodeURIComponent(m)};
+let db=[],auth=false,q='',fl='';
+function seed(){
+ const r=(c,n,t,tp,m,md,p,h,x)=>Object.assign({id:'RA-'+c,codigo:'RA-'+c,cliente:{nombre:n,telefono:t},dispositivo:{tipo:tp,marca:m,modelo:md},problema:p,estado:h[h.length-1][0],historialEstados:h.map(a=>({estado:a[0],fecha:ago(a[1]),nota:''})),presupuesto:null,historialPresupuesto:[],observaciones:'',fechaEstimada:'',avisoDemora:null,fechaIngreso:ago(h[0][1]),fechaEntrega:''},x||{});
+ const pr=(m,d,ap)=>({monto:m,fechaCarga:ago(d),aprobado:ap,fechaAprobacion:ap?ago(d-1):''});
+ return [
+ r(1001,'Lucía Fernández','2615550101','Celular','Samsung','Galaxy A54','No carga y se calienta',[[E[0],1]]),
+ r(1002,'Martín Gómez','2615550102','Televisor','LG','43UQ80','No enciende, parpadea una luz roja',[[E[0],3],[E[1],2]]),
+ r(1003,'Carla Ruiz','2615550103','Computadora o notebook','Lenovo','IdeaPad 3','Muy lenta y no inicia Windows',[[E[0],5],[E[1],4],[E[2],3]],{presupuesto:pr(48000,3,false)}),
+ r(1004,'Diego Sosa','2615550104','Celular','Apple','iPhone 11','Pantalla rota',[[E[0],6],[E[1],5],[E[2],5],[E[3],4]],{presupuesto:pr(62000,5,true),historialPresupuesto:[{montoAnterior:55000,montoNuevo:62000,motivo:'El repuesto original aumentó de precio',fecha:ago(2)}],avisoDemora:{texto:'El repuesto llega con 2 días de demora.',fecha:ago(1)},observaciones:'Se reemplaza el módulo de pantalla completo.',fechaEstimada:new Date(Date.now()+3*864e5).toISOString().slice(0,10)}),
+ r(1005,'Paula Ledesma','2615550105','Televisor','Samsung','UN50TU','Sin imagen, se escucha el sonido',[[E[0],8],[E[1],7],[E[2],6],[E[3],5],[E[4],1]],{presupuesto:pr(35000,6,true),observaciones:'Se cambió la placa de video. Probado 24 h sin fallas.'}),
+ r(1006,'Hugo Barrios','2615550106','Otro','JBL','Charge 4','No enciende después de caer al agua',[[E[0],6],[E[1],5],[NR,4]],{observaciones:'La placa principal tiene corrosión severa.'})];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}if(!Array.isArray(db)){db=seed();save()}}
+const get=c=>db.find(r=>r.codigo==c);
+// Código secuencial desde 1001: corto, fácil de dictar y único.
+const nuevoCodigo=()=>'RA-'+(Math.max(1000,...db.map(r=>+r.codigo.slice(3)))+1);
+function open(h){M.querySelector('.box').innerHTML=h+'<button class="btn g" data-a="x">Cerrar</button>';M.hidden=false}
+/* ---------- Vista del cliente ---------- */
+function consultar(){const r=get(nc($('#cod').value));$('#res').innerHTML=r?ficha(r):'<div class="card err">Código no encontrado. Revisá que esté bien escrito (por ejemplo, RA-1001).</div>'}
+function presu(r){const p=r.presupuesto,h=r.historialPresupuesto;return `<div class="card"><h3>Presupuesto</h3><div class="row"><div class="big">${ar(p.monto)}</div><span class="pill ${p.aprobado?'ok':p.rechazado?'bd':'wn'}"><i></i>${p.aprobado?'Aprobado':p.rechazado?'Rechazado':'Pendiente de aprobación'}</span></div><small>Informado el ${fd(p.fechaCarga)}</small>${r.estado==E[2]&&!p.aprobado&&!p.rechazado?`<div class="row2"><button class="btn p" data-a="cok" data-c="${r.codigo}">Aprobar presupuesto</button><button class="btn g" data-a="cno" data-c="${r.codigo}">Rechazar</button></div>`:''}${p.rechazado?'<div class="ban bd">Rechazaste este presupuesto. El taller se va a comunicar para coordinar la devolución del equipo.</div>':''}${h.length?`<div class="ban wn"><b>El presupuesto fue modificado</b>${h.map(x=>`<br>${ar(x.montoAnterior)} a ${ar(x.montoNuevo)}: ${esc(x.motivo)} (${fd(x.fecha)})`).join('')}</div>`:''}</div>`}
+function ficha(r){const i=E.indexOf(r.estado),d=r.dispositivo;
+return `${r.estado==E[4]?'<div class="ban ok"><b>¡Tu equipo está listo para retirar!</b> Te esperamos en el taller.</div>':''}
+${r.avisoDemora?`<div class="ban wn"><b>Aviso de demora</b> · ${fd(r.avisoDemora.fecha)}<br>${esc(r.avisoDemora.texto)}</div>`:''}
+<div class="card"><div class="row"><div><small>Código</small><div class="code big">${r.codigo}</div></div>${pill(r.estado)}</div>
+<p class="mu">${esc(d.tipo)} · ${esc(d.marca)} ${esc(d.modelo)}<br>Cliente: ${esc(r.cliente.nombre.split(' ')[0])}<br>Ingreso: ${fd(r.fechaIngreso)}${r.fechaEntrega?' · Entregado: '+fd(r.fechaEntrega):''}</p>
+${r.estado==NR?'<div class="ban bd">Este equipo no tiene reparación posible.</div>':`<div class="seg">${E.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('')}</div><small>Etapa ${i+1} de 6 · ${r.estado}</small>`}</div>
+<div class="card"><h3>Problema informado</h3><p>${esc(r.problema)}</p>${r.observaciones?`<h3>Observaciones del técnico</h3><p>${esc(r.observaciones)}</p>`:''}${r.fechaEstimada?`<h3>Fecha estimada de entrega</h3><p>${fday(r.fechaEstimada)}</p>`:''}</div>
+${r.presupuesto?presu(r):''}
+<div class="card"><h3>Historial de etapas</h3><ol class="tl">${r.historialEstados.slice().reverse().map(h=>`<li><b>${h.estado}</b><small>${fd(h.fecha)}${h.nota?' · '+esc(h.nota):''}</small></li>`).join('')}</ol></div>
+<a class="btn p wide" target="_blank" rel="noopener" href="${wa(WA,'Hola, quería consultar por mi reparación con código '+r.codigo+'.')}">Consultar al taller por WhatsApp</a>`}
+/* ---------- Panel del taller ---------- */
+function panel(){const o=$('#v2');
+ if(!auth){o.innerHTML=`<div class="card lock"><h2>Acceso del taller</h2><p class="mu">Ingresá la clave de demostración: <code>${CLAVE}</code></p><input id="clv" type="password" placeholder="Clave" aria-label="Clave"><div class="er" id="clerr"></div><button class="btn p wide" data-a="login">Entrar</button></div>`;return}
+ o.innerHTML=`<h2>Reparaciones</h2><div class="bar"><input id="bq" placeholder="Buscar por código, cliente o equipo" value="${esc(q)}" aria-label="Buscar"><select id="bf" aria-label="Filtrar por estado"><option value="">Todos los estados</option>${E.concat(NR).map(e=>`<option ${e==fl?'selected':''}>${e}</option>`).join('')}</select><button class="btn p" data-a="nueva">Nueva reparación</button></div><small id="cnt"></small><div id="lst"></div><button class="btn g sm" data-a="reset">Restablecer datos de demostración</button>`;lista()}
+function lista(){const t=nt(q),a=db.filter(r=>(!fl||r.estado==fl)&&nt([r.codigo,r.cliente.nombre,r.dispositivo.tipo,r.dispositivo.marca,r.dispositivo.modelo].join(' ')).includes(t)).sort((a,b)=>b.fechaIngreso.localeCompare(a.fechaIngreso));
+ $('#cnt').textContent=a.length+(a.length==1?' reparación':' reparaciones');
+ $('#lst').innerHTML=a.map(r=>`<div class="card it" tabindex="0" data-a="det" data-c="${r.codigo}"><div class="row"><span class="code">${r.codigo}</span>${pill(r.estado)}</div><b>${esc(r.cliente.nombre)}</b><small>${esc(r.dispositivo.marca)} ${esc(r.dispositivo.modelo)} · ${fd(r.fechaIngreso)}</small></div>`).join('')||'<p class="mu">No hay reparaciones con ese filtro. Probá con otra búsqueda o registrá una nueva.</p>'}
+function login(){if($('#clv').value==CLAVE){auth=true;try{sessionStorage.setItem('rt','1')}catch(e){}panel()}else $('#clerr').textContent='Clave incorrecta. Revisá e intentá de nuevo.'}
+function form(r){const d=r?r.dispositivo:{},c=r?r.cliente:{},f=(i,l,v,t)=>`<label>${l}<input id="${i}" type="${t||'text'}" value="${esc(v||'')}"></label><div class="er" id="e-${i}"></div>`;
+ open(`<h2>${r?'Editar':'Nueva'} reparación</h2>${f('fn','Nombre del cliente',c.nombre)}${f('ft','Teléfono',c.telefono,'tel')}<label>Tipo de dispositivo<select id="fk">${['Celular','Televisor','Computadora o notebook','Otro'].map(t=>`<option ${t==d.tipo?'selected':''}>${t}</option>`).join('')}</select></label>${f('fm','Marca',d.marca)}${f('fo','Modelo',d.modelo)}<label>Problema informado por el cliente<textarea id="fp">${esc(r?r.problema:'')}</textarea></label><div class="er" id="e-fp"></div><button class="btn p wide" data-a="gd" data-c="${r?r.codigo:''}">Guardar</button>`)}
+function guardar(cod){const g=i=>$('#'+i).value.trim(),v={n:g('fn'),t:g('ft'),m:g('fm'),o:g('fo'),p:g('fp')};let ok=1;
+ const chk=(i,c,m)=>{$('#e-'+i).textContent=c?'':m;if(!c)ok=0};
+ chk('fn',v.n,'Ingresá el nombre del cliente.');chk('ft',/^[\d\s()+-]{8,}$/.test(v.t),'Ingresá un teléfono válido, solo con números.');chk('fm',v.m,'Ingresá la marca.');chk('fo',v.o,'Ingresá el modelo.');chk('fp',v.p,'Describí el problema.');
+ if(!ok)return;const tipo=$('#fk').value;
+ if(cod){const r=get(cod);r.cliente={nombre:v.n,telefono:v.t};r.dispositivo={tipo,marca:v.m,modelo:v.o};r.problema=v.p;save();lista();detalle(cod)}
+ else{const c=nuevoCodigo();db.push({id:c,codigo:c,cliente:{nombre:v.n,telefono:v.t},dispositivo:{tipo,marca:v.m,modelo:v.o},problema:v.p,estado:E[0],historialEstados:[{estado:E[0],fecha:now(),nota:''}],presupuesto:null,historialPresupuesto:[],observaciones:'',fechaEstimada:'',avisoDemora:null,fechaIngreso:now(),fechaEntrega:''});save();lista();open(`<h2>Reparación registrada</h2><p>Entregá este código al cliente:</p><div class="code big c">${c}</div>`)}}
+function detalle(c){const r=get(c),p=r.presupuesto,sig=T[r.estado],n=r.cliente.nombre.split(' ')[0],ap=p&&!p.aprobado;
+ const msg=(r.estado==E[4]?`Hola ${n}, tu equipo (${r.dispositivo.marca} ${r.dispositivo.modelo}) está listo para retirar.`:`Hola ${n}, novedades de tu reparación: el estado actual es «${r.estado}».`)+` Tu código de seguimiento es ${r.codigo}. Consultá tu reparación en ${location.href.split('#')[0]}#${r.codigo}`;
+ open(`<div class="row"><span class="code big">${r.codigo}</span>${pill(r.estado)}</div>
+<p><b>${esc(r.cliente.nombre)}</b> · ${esc(r.cliente.telefono)}<br>${esc(r.dispositivo.tipo)} · ${esc(r.dispositivo.marca)} ${esc(r.dispositivo.modelo)}<br><span class="mu">${esc(r.problema)}</span><br><small>Ingreso: ${fd(r.fechaIngreso)}${r.fechaEntrega?' · Entrega: '+fd(r.fechaEntrega):''}</small></p>
+<h3>Cambiar estado</h3>${sig.length?`<div class="row2"><select id="ns" aria-label="Nuevo estado">${sig.map(e=>`<option value="${e}">${r.estado==E[2]&&e=='Entregado'?'Entregado (devolver sin reparar)':e}</option>`).join('')}</select><button class="btn p" data-a="est" data-c="${c}">Cambiar</button></div>`:'<small>El estado es final.</small>'}<div class="er" id="eest"></div>
+<h3>Presupuesto</h3><div class="row2"><input id="pm" type="number" min="1" placeholder="Monto en pesos" value="${p?p.monto:''}" aria-label="Monto">${p?'<input id="pr" placeholder="Motivo si cambia el monto" aria-label="Motivo">':''}</div>
+<div class="row2"><button class="btn g" data-a="pre" data-c="${c}">Guardar presupuesto</button>${ap?`<button class="btn g" data-a="apr" data-c="${c}">Registrar aprobación</button>`:''}</div>${p?`<small>${p.aprobado?'Aprobado el '+fd(p.fechaAprobacion):p.rechazado?'Rechazado por el cliente el '+fd(p.fechaRechazo)+'. Coordiná la devolución.':'Pendiente de aprobación'}</small>`:''}<div class="er" id="epre"></div>
+<h3>Información para el cliente</h3><textarea id="ob" placeholder="Observaciones del técnico" aria-label="Observaciones">${esc(r.observaciones)}</textarea>
+<div class="row2"><input id="fe" type="date" value="${r.fechaEstimada}" aria-label="Fecha estimada"><input id="ad" placeholder="Aviso de demora (opcional)" value="${esc(r.avisoDemora?r.avisoDemora.texto:'')}" aria-label="Aviso de demora"></div>
+<button class="btn g" data-a="not" data-c="${c}">Guardar información</button>
+<a class="btn p wide" target="_blank" rel="noopener" href="${wa(r.cliente.telefono,msg)}">Avisar al cliente por WhatsApp</a>
+<div class="row2"><button class="btn g" data-a="ver" data-c="${c}">Ver como cliente</button><button class="btn g" data-a="edit" data-c="${c}">Editar datos</button><button class="btn g" data-a="del" data-c="${c}">Eliminar</button></div><h3>Historial de estados</h3><ol class="tl">${r.historialEstados.slice().reverse().map(h=>`<li><b>${h.estado}</b><small>${fd(h.fecha)}${h.nota?' · '+esc(h.nota):''}</small></li>`).join('')}</ol>${r.historialPresupuesto.length?`<h3>Historial de presupuesto</h3><ol class="tl">${r.historialPresupuesto.map(x=>`<li><b>${ar(x.montoAnterior)} a ${ar(x.montoNuevo)}</b><small>${fd(x.fecha)} · ${esc(x.motivo)}</small></li>`).join('')}</ol>`:''}`)}
+function est(c){const r=get(c),n=$('#ns').value,p=r.presupuesto,er=$('#eest');
+ if(n==E[2]&&!p)return er.textContent='Para pasar a «Esperando aprobación» primero cargá el presupuesto.';
+ if(n==E[3]&&!(p&&p.aprobado))return er.textContent='Para pasar a «En reparación» primero registrá la aprobación del presupuesto.';
+ r.historialEstados.push({estado:n,fecha:now(),nota:r.estado==E[2]&&n=='Entregado'?'Devuelto sin reparar':''});
+ r.estado=n;if(n=='Entregado')r.fechaEntrega=now();save();lista();detalle(c)}
+function pre(c){const r=get(c),m=+$('#pm').value,er=$('#epre'),mo=$('#pr')?$('#pr').value.trim():'',p=r.presupuesto;
+ if(!(m>0))return er.textContent='Ingresá un monto mayor a cero.';
+ if(!p)r.presupuesto={monto:m,fechaCarga:now(),aprobado:false,fechaAprobacion:''};
+ else if(m!=p.monto){if(!mo)return er.textContent='Ingresá el motivo del cambio de monto.';
+  r.historialPresupuesto.push({montoAnterior:p.monto,montoNuevo:m,motivo:mo,fecha:now()});p.monto=m;p.aprobado=false;p.rechazado=false;p.fechaAprobacion=''} // un cambio de monto requiere nueva aprobación
+ save();detalle(c)}
+function notas(c){const r=get(c),t=$('#ad').value.trim();r.observaciones=$('#ob').value.trim();r.fechaEstimada=$('#fe').value;
+ if(!t)r.avisoDemora=null;else if(!r.avisoDemora||r.avisoDemora.texto!=t)r.avisoDemora={texto:t,fecha:now()};save();detalle(c)}
+// El cliente aprueba o rechaza el presupuesto; se verifica con los últimos 4 dígitos de su teléfono (no hay cuentas).
+function conf(c,ok){open(`<h2>${ok?'Aprobar':'Rechazar'} presupuesto</h2><p class="mu">Para confirmar que sos vos, ingresá los últimos 4 dígitos del teléfono registrado en el taller.</p><input id="v4" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Últimos 4 dígitos del teléfono"><div class="er" id="ev4"></div><button class="btn ${ok?'p':'d'} wide" data-a="${ok?'cok2':'cno2'}" data-c="${c}">${ok?'Confirmar aprobación':'Confirmar rechazo'}</button>`)}
+function resp(c,ok){const r=get(c),p=r.presupuesto;if($('#v4').value.trim()!=r.cliente.telefono.replace(/\D/g,'').slice(-4))return $('#ev4').textContent='Los dígitos no coinciden. Revisá e intentá de nuevo.';
+ if(ok){p.aprobado=true;p.fechaAprobacion=now()}else{p.rechazado=true;p.fechaRechazo=now()}
+ r.historialEstados.push({estado:r.estado,fecha:now(),nota:'Presupuesto '+(ok?'aprobado':'rechazado')+' por el cliente desde la app'});save();A.x();consultar()}
+const A={x:()=>{M.hidden=true},cok:c=>conf(c,1),cno:c=>conf(c,0),cok2:c=>resp(c,1),cno2:c=>resp(c,0),cons:consultar,login,nueva:()=>form(),
+ ej:c=>{$('#cod').value=c;consultar()},det:detalle,edit:c=>form(get(c)),gd:guardar,est,pre,not:notas,
+ apr:c=>{const p=get(c).presupuesto;p.aprobado=true;p.rechazado=false;p.fechaAprobacion=now();save();detalle(c)},
+ ver:c=>{M.hidden=true;location.hash='#consulta';$('#cod').value=c;consultar()},
+ del:c=>open(`<h2>¿Eliminar ${c}?</h2><p class="mu">Se borra la reparación y su historial. No se puede deshacer.</p><button class="btn d wide" data-a="del2" data-c="${c}">Sí, eliminar</button>`),
+ del2:c=>{db=db.filter(r=>r.codigo!=c);save();A.x();lista()},
+ reset:()=>open('<h2>¿Restablecer datos?</h2><p class="mu">Se borran los cambios y vuelven los 6 casos de ejemplo.</p><button class="btn d wide" data-a="reset2">Sí, restablecer</button>'),
+ reset2:()=>{db=seed();save();A.x();lista()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||(b===M&&e.target!==M))return;A[b.dataset.a](b.dataset.c)});
+document.addEventListener('input',e=>{if(e.target.id=='bq'){q=e.target.value;lista()}if(e.target.id=='bf'){fl=e.target.value;lista()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')M.hidden=true;
+ if(e.key=='Enter'){if(e.target.id=='cod')consultar();if(e.target.id=='clv')login();if(e.target.classList.contains('it'))detalle(e.target.dataset.c)}});
+function route(){const t=location.hash=='#taller',c=/^#RA-\d{4}$/.test(location.hash)?location.hash.slice(1):'';if(c){$('#cod').value=c;consultar()}$('#v1').hidden=t;$('#v2').hidden=!t;
+ document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',(a.hash=='#taller')==t)});if(t)panel()}
+addEventListener('hashchange',route);
+try{auth=sessionStorage.getItem('rt')=='1'}catch(e){}
+load();route();
+</script></body></html>
